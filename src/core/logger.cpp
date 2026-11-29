@@ -1,28 +1,25 @@
 #include "logger.h"
 #include "util.h"
-
-// File persistence for savegame.txt and game_summary.txt using primitive variables
-
 #include "level.h"
 #include "physics.h"
-#include <climits>     // INT_MAX is the representable limit for a count.
-#include <filesystem>  // Standard file I/O: create folders and replace a completed save.
-#include <fstream>     // Standard file I/O: ifstream, ofstream, stream reads and writes.
-#include <iostream>    // Standard I/O: cerr reports file errors.
+#include <climits>     
+#include <filesystem>  
+#include <fstream>     
+#include <iostream>    
 using namespace std;
 
 #ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
-#include <windows.h>  // Windows I/O: MoveFileExW replaces an existing checkpoint.
+#include <windows.h>  
 #endif
 
 static AuditLine* audit = nullptr;
 static int auditCount = 0, auditCapacity = 0;
 static bool auditComplete = true;
 
-// Each new[] here has a matching delete[] on growth, failed load, or session exit.
+
 bool addAuditLine(AuditLine*& rows, int& count, int& capacity, const char text[]) {
     if (count == capacity) {
         if (capacity == INT_MAX) return false;
@@ -38,12 +35,13 @@ bool addAuditLine(AuditLine*& rows, int& count, int& capacity, const char text[]
         rows = larger;
         capacity = next;
     }
-    if (!copyText(rows[count], auditWidth, text)) return false;
+    if (!copyText(rows[count], auditWidth, text)) 
+    return false;
     ++count;
     return true;
 }
 
-// All numbers printed in paths and audit rows are nonnegative.
+
 void numberText(int value, char text[]) {
     int n = 0;
     do {
@@ -63,8 +61,7 @@ bool appendText(char text[], const char part[]) {
     return copyText(text + used, auditWidth - used, part);
 }
 
-// Standard filesystem operations are needed to install a save safely and to allow
-// two writers to use different staging folders. Only a complete file replaces the old one.
+
 bool openOutput(const char* filename, filesystem::path& temporary, ofstream& out) {
     if (!filename || !*filename) return false;
     filesystem::path target(filename), parent = target.parent_path();
@@ -107,8 +104,7 @@ bool finishOutput(ofstream& out, const filesystem::path& temporary, const char* 
     return ok;
 }
 
-// Standard I/O: peek/get leave the separator in the stream so AUDIT can check
-// where the first audit line starts. Our own helpers handle tokens and numbers.
+
 bool readWord(istream& input, char text[], int capacity) {
     int next = input.peek();
     const int end = istream::traits_type::eof();
@@ -156,20 +152,29 @@ bool stateIsValid(int f, int r, int e, int t, int score, const char bag[], int n
     if (!bag || !goals || !validRoom(f, r) || e < 0 || e > MAX_ENERGY || t < 0 || t > timeLimit ||
         score < 0 || score > scoreLimit || n < 0 || n > MAX_INVENTORY_CAPACITY || trips < 0 || trips > 3) return false;
     for (int i = 0; i < n; ++i)
-        if (!portableItem(bag[i]) || hasItem(bag, i, bag[i])) return false;
-    if (trips && !hasItem(bag, n, ENT_EMERGENCY_CARD)) return false;
+        if (!portableItem(bag[i]) || hasItem(bag, i, bag[i])) 
+        return false;
+    if (trips && !hasItem(bag, n, ENT_EMERGENCY_CARD)) 
+    return false;
+
     if (goals[OBJ_MASTER_KEY] != hasItem(bag, n, ENT_MASTER_KEY) ||
         goals[OBJ_LIFT_PASS] != hasItem(bag, n, ENT_LIFT_PASS) ||
         goals[OBJ_CAT_CARRIER] != hasItem(bag, n, ENT_CAT_CARRIER) ||
         goals[OBJ_TRAIN_KEY] != hasItem(bag, n, ENT_CABINET_TRAIN_KEY) ||
         goals[OBJ_LIFT2_ACTIVE] != goals[OBJ_FUSE_INSTALLED] ||
         goals[OBJ_FUSE_COLLECTED] != (hasItem(bag, n, ENT_FUSE) || goals[OBJ_FUSE_INSTALLED]) ||
-        (goals[OBJ_FUSE_INSTALLED] && hasItem(bag, n, ENT_FUSE))) return false;
-    if (goals[OBJ_CABINET_UNLOCKED] && !(goals[OBJ_CLUE_4] && goals[OBJ_CLUE_2] && goals[OBJ_CLUE_7])) return false;
-    if (goals[OBJ_TRAIN_KEY] && !goals[OBJ_CABINET_UNLOCKED]) return false;
-    if (goals[OBJ_CAT_SECURED] && !goals[OBJ_CAT_CARRIER]) return false;
+        (goals[OBJ_FUSE_INSTALLED] && hasItem(bag, n, ENT_FUSE))) 
+        return false;
+
+    if (goals[OBJ_CABINET_UNLOCKED] && !(goals[OBJ_CLUE_4] && goals[OBJ_CLUE_2] && goals[OBJ_CLUE_7])) 
+    return false;
+    if (goals[OBJ_TRAIN_KEY] && !goals[OBJ_CABINET_UNLOCKED]) 
+    return false;
+    if (goals[OBJ_CAT_SECURED] && !goals[OBJ_CAT_CARRIER]) 
+    return false;
     if (goals[OBJ_TRAIN_PREPARED] && !(goals[OBJ_TRAIN_KEY] && goals[OBJ_CAT_SECURED] &&
-        goals[OBJ_PASSENGER_RESCUED] && goals[OBJ_FUSE_INSTALLED] && goals[OBJ_LIFT_PASS])) return false;
+        goals[OBJ_PASSENGER_RESCUED] && goals[OBJ_FUSE_INSTALLED] && goals[OBJ_LIFT_PASS])) 
+        return false;
     if (goals[OBJ_MISSION_WON] && (goals[OBJ_MISSION_FAILED] || !goals[OBJ_TRAIN_PREPARED] || f != 5 || r != 2))
         return false;
     return goals[OBJ_MISSION_FAILED] || (e > 0 && t > 0);
@@ -177,7 +182,8 @@ bool stateIsValid(int f, int r, int e, int t, int score, const char bag[], int n
 
 bool validRoomContents(const char cells[][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
                        const int counts[][ROOMS_PER_FLOOR]) {
-    if (!cells || !counts) return false;
+    if (!cells || !counts) 
+    return false;
     for (int f = 0; f < NUM_FLOORS; ++f)
         for (int r = 0; r < ROOMS_PER_FLOOR; ++r) {
             if (counts[f][r] < 0 || counts[f][r] > MAX_ENTITIES_PER_ROOM) return false;
@@ -192,7 +198,8 @@ bool matchesOriginalMap(const char cells[][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROO
     char edges[NUM_FLOORS][ROOMS_PER_FLOOR - 1] = {};
     char original[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM] = {};
     int originalCounts[NUM_FLOORS][ROOMS_PER_FLOOR] = {};
-    if (!loadBuildingMap("data/building.txt", edges, original, originalCounts)) return false;
+    if (!loadBuildingMap("data/building.txt", edges, original, originalCounts)) 
+    return false;
     for (int f = 0; f < NUM_FLOORS; ++f)
         for (int r = 0; r < ROOMS_PER_FLOOR; ++r) {
             const char* first = original[f][r];
@@ -205,13 +212,15 @@ bool matchesOriginalMap(const char cells[][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROO
                 int expected = countSymbol(first, originalCounts[f][r], item);
                 int actual = countSymbol(saved, counts[f][r], item);
                 if (item == ENT_ENERGY_PACK || item == ENT_OBSERVATION_TOKEN || item == ENT_EMERGENCY_TOOLKIT) {
-                    if (actual > expected) return false;
+                    if (actual > expected) 
+                    return false;
                     continue;
                 }
                 if (hasItem(bag, n, item) || (item == ENT_FUSE && goals[OBJ_FUSE_INSTALLED]) ||
                     ((item == ENT_PASSENGER || item == ENT_MEDICAL_KIT) && goals[OBJ_PASSENGER_RESCUED]) ||
                     (item == ENT_CAT && goals[OBJ_CAT_SECURED])) expected = 0;
-                if (actual != expected) return false;
+                if (actual != expected) 
+                return false;
             }
         }
     return true;

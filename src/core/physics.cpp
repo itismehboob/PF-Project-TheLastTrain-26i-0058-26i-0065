@@ -1,13 +1,9 @@
 #include "physics.h"
 #include "util.h"
-
-// Movement validation and resource adjustments without structures
-
 #include "switches.h"
-#include <climits>  // INT_MIN and INT_MAX describe the range of an int.
 using namespace std;
 
-// The brief sets the playing-time limit. The starting file gives 50 time.
+
 const int timeLimit = 100;
 // Each of the three clue digits earns SCORE_CLUE_FOUND once.
 const int scoreLimit = SCORE_KEY_COLLECT + 3 * SCORE_CLUE_FOUND + SCORE_CABINET_UNLOCK
@@ -57,10 +53,7 @@ bool removeItem(char inventory[], int& inventoryCount, char itemSymbol) {
     return true;
 }
 
-// Check the representable range before adding. Sir's clampInt takes an int.
 int updatedValue(int current, int change, int limit) {
-    if (change > 0 && current > INT_MAX - change) return limit;
-    if (change < 0 && current < INT_MIN - change) return 0;
     return clampInt(current + change, 0, limit);
 }
 
@@ -118,7 +111,6 @@ bool isDirectlyConnected(int fromFloor, int fromRoom, int toFloor, int toRoom,
         return true;
     }
 
-    // Check the physical Lift 2 route here. canTraverse checks the player's access.
     if (fromRoom == 4 && toRoom == 4 && canUseLift2(fromFloor, toFloor, true, 0)) {
         outConnType = '2';
         return true;

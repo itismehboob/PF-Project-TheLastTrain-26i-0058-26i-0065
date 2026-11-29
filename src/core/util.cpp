@@ -1,9 +1,6 @@
 #include "util.h"
-
-// Primitive helper utilities, clamping, and screen control
-
 #include "state.h"
-#include <iostream>  // Standard I/O: terminal output and raw characters from an input stream.
+#include <iostream>  
 using namespace std;
 
 int textLength(const char text[]) {
@@ -75,7 +72,6 @@ bool validRoom(int floor, int room) {
     return floor >= 1 && floor <= NUM_FLOORS && room >= 1 && room <= ROOMS_PER_FLOOR;
 }
 
-// Return 1 for a line, 0 for end of input, or -1 for invalid input.
 // Built-in I/O: get() reads one character. The loop drains an oversized line.
 int readLine(istream& input, char text[], int capacity) {
     int length = 0;
@@ -98,7 +94,7 @@ int readLine(istream& input, char text[], int capacity) {
     return gotInput ? 1 : 0;
 }
 
-// Read one nonnegative decimal integer and leave cursor at the next character.
+
 bool readNumber(const char*& cursor, int maximum, int& value) {
     while (isSpace(*cursor)) ++cursor;
     bool minus = *cursor == '-';

@@ -1,11 +1,8 @@
 #include "viewer_iface.h"
 #include "util.h"
-
-// Terminal UI and dashboard rendering using primitive parameters
-
 #include "level.h"
 #include "physics.h"
-#include <iostream>  // Standard I/O: cout and cerr display the map and status.
+#include <iostream>  
 using namespace std;
 
 void drawMap(int playerFloor, int playerRoom, const char edges[][ROOMS_PER_FLOOR - 1]) {

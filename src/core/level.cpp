@@ -16,7 +16,8 @@ const char* getEntityName(char symbol) {
         "Cabinet / train key", "Cat carrier", "Observation token"
     };
     int index = symbolIndex(entitySymbols, textLength(entitySymbols), symbol);
-    if (index < 0) return "Unknown item";
+    if (index < 0) 
+    return "Unknown item";
     return names[index];
 }
 
@@ -28,7 +29,8 @@ bool validateStartingRoom(int startFloor, int startRoom, const char horizontalCo
     visited[1][1] = true;
     int count = 1;
     for (int i = 0; i < count; ++i) {
-        if (floors[i] == startFloor && rooms[i] == startRoom) return true;
+        if (floors[i] == startFloor && rooms[i] == startRoom) 
+        return true;
         for (int f = 1; f <= NUM_FLOORS; ++f) {
             for (int r = 1; r <= ROOMS_PER_FLOOR; ++r) {
                 char connection;
@@ -50,7 +52,7 @@ void copyRooms(const char source[][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM], cons
                char target[][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM], int targetCounts[][ROOMS_PER_FLOOR]) {
     for (int f = 0; f < NUM_FLOORS; ++f) {
         for (int r = 0; r < ROOMS_PER_FLOOR; ++r) {
-            targetCounts[f][r] = counts[f][r];
+            targetCounts[f][r] = counts[f][r];            
             for (int i = 0; i < MAX_ENTITIES_PER_ROOM; ++i) {
                 target[f][r][i] = source[f][r][i];
             }
@@ -60,9 +62,11 @@ void copyRooms(const char source[][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM], cons
 
 bool loadBuildingMap(const char* filename, char horizontalConn[][ROOMS_PER_FLOOR - 1],
                      char roomEntities[][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM], int entityCounts[][ROOMS_PER_FLOOR]) {
-    if (!filename || !horizontalConn || !roomEntities || !entityCounts) return false;
+    if (!filename || !horizontalConn || !roomEntities || !entityCounts)
+    return false;
     ifstream file(filename);
-    if (!file) return false;
+    if (!file)
+    return false;
 
     char edges[NUM_FLOORS][ROOMS_PER_FLOOR - 1] = {};
     char items[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM] = {};
@@ -80,7 +84,8 @@ bool loadBuildingMap(const char* filename, char horizontalConn[][ROOMS_PER_FLOOR
             if (row[i] == '|') leftWall = i;
         }
         trimWhitespace(row);
-        if (!row[0] && floorsRead) break; // The legend follows the blank line.
+        if (!row[0] && floorsRead)
+        break; // The legend follows the blank line.
         int length = textLength(row);
         bool liftHere = length >= 2 && stringEquals(row + length - 2, "L2");
         bool liftAbove = previousLift;
@@ -92,48 +97,59 @@ bool loadBuildingMap(const char* filename, char horizontalConn[][ROOMS_PER_FLOOR
 
         int pos = 0;
         while (row[pos] && row[pos] != 'F') ++pos;
-        if (!row[pos]) continue;  // Title, staircase or separator line.
+        if (!row[pos])
+        continue;  
         int floor = row[pos + 1] - '0';
-        if (!validRoom(floor, 1) || seen[floor - 1] || leftWall < 0) return false;
+        if (!validRoom(floor, 1) || seen[floor - 1] || leftWall < 0)
+        return false;
         int f = floor - 1;
 
-        // Upar wali line: F3-R2 ke baad W ho to room 2 aur 3 ke beech window hai.
+    
         for (int r = 0; r < ROOMS_PER_FLOOR; ++r) {
             char expected[] = "F0-R0";
             expected[1] = '0' + floor;
             expected[4] = '1' + r;
             for (int i = 0; expected[i]; ++i) {
-                if (row[pos++] != expected[i]) return false;
+                if (row[pos++] != expected[i])
+                 return false;
             }
             while (isSpace(row[pos])) ++pos;
-            if (r == ROOMS_PER_FLOOR - 1) break;
+            if (r == ROOMS_PER_FLOOR - 1)
+             break;
             char edge = row[pos];
             if (edge == 'L' && row[pos + 1] == '1' && floor <= 2 && r == 1) {
                 edges[f][r] = '1';
                 pos += 2;
             } else if (edge == 'F') {
-                edges[f][r] = CONN_NONE; // Next room starts with no connection symbol.
+                edges[f][r] = CONN_NONE; 
             } else {
-                if (!containsSymbol("DWL#|", edge)) return false;
+                if (!containsSymbol("DWL#|", edge))
+                return false;
                 edges[f][r] = edge == '|' ? CONN_NONE : edge;
                 ++pos;
             }
             while (isSpace(row[pos])) ++pos;
         }
-        if (row[pos] != '|') return false;
+        if (row[pos] != '|') 
+        return false;
         lift[f] = liftHere || (floor == NUM_FLOORS && liftAbove);
 
-        // Neeche wali line: do | ke darmiyan jo symbols hain woh ek hi room ke items hain.
-        if (readLine(file, contents, MAX_LINE_LEN) != 1) return false;
-        if (leftWall >= textLength(contents) || contents[leftWall] != '|') return false;
+    
+        if (readLine(file, contents, MAX_LINE_LEN) != 1)
+        return false;
+        if (leftWall >= textLength(contents) || contents[leftWall] != '|') 
+        return false;
         pos = leftWall + 1;
         for (int r = 0; r < ROOMS_PER_FLOOR; ++r) {
             while (contents[pos] != '|') {
                 char item = contents[pos++];
-                if (!item) return false; // Missing closing wall.
-                if (isSpace(item)) continue;
+                if (!item) 
+                return false; 
+                if (isSpace(item)) 
+                continue;
                 int index = symbolIndex(entitySymbols, symbolCount, item);
-                if (index < 0 || counts[f][r] == MAX_ENTITIES_PER_ROOM) return false;
+                if (index < 0 || counts[f][r] == MAX_ENTITIES_PER_ROOM) 
+                return false;
                 items[f][r][counts[f][r]] = item;
                 ++counts[f][r];
                 ++totals[index];
@@ -145,21 +161,28 @@ bool loadBuildingMap(const char* filename, char horizontalConn[][ROOMS_PER_FLOOR
         ++floorsRead;
     }
 
-    if (status < 0 || floorsRead != NUM_FLOORS) return false;
-    if (!stairs[0] || !stairs[1] || !stairs[2]) return false;
-    if (edges[0][1] != '1' || edges[1][1] != '1') return false;
-    if (!lift[1] || !lift[3] || !lift[4]) return false;
+    if (status < 0 || floorsRead != NUM_FLOORS) 
+    return false;
+    if (!stairs[0] || !stairs[1] || !stairs[2]) 
+    return false;
+    if (edges[0][1] != '1' || edges[1][1] != '1') 
+    return false;
+    if (!lift[1] || !lift[3] || !lift[4]) 
+    return false;
     for (int i = 0; entitySymbols[i]; ++i) {
         if (entitySymbols[i] == ENT_ENERGY_PACK) {
-            // The starter draws a single ')' for the pair of energy packs.
+            
             if (totals[i] == 1 && counts[packFloor][packRoom] < MAX_ENTITIES_PER_ROOM) {
                 int& count = counts[packFloor][packRoom];
                 items[packFloor][packRoom][count] = ENT_ENERGY_PACK;
                 ++count;
                 ++totals[i];
             }
-            if (totals[i] != 2) return false;
-        } else if (totals[i] != 1) return false;
+            if (totals[i] != 2)
+             return false;
+        } 
+        else if (totals[i] != 1)
+         return false;
     }
     for (int f = 0; f < NUM_FLOORS; ++f) {
         for (int r = 0; r < ROOMS_PER_FLOOR; ++r) {
@@ -181,9 +204,10 @@ bool loadInitialState(const char* filename, int& playerFloor, int& playerRoom, i
     ifstream file(filename);
     if (!file) return false;
 
-    // Har line mein ek setting hai. Misal: INITIAL_TIME: 50.
+    
     enum Field { Energy, Time, Score, MaxEnergy, MaxTime, Passenger, Cat, Cabinet, Key,
                  Fuse, Pass, Prepared, AtTrain, Status, Room, Inventory, Clues, FieldCount };
+
     const char* names[FieldCount] = {
         "INITIAL_ENERGY", "INITIAL_TIME", "INITIAL_SCORE", "MAX_ENERGY", "MAX_TIME",
         "PASSENGER_RESCUED", "CAT_RESCUED", "CABINET_UNLOCKED", "TRAIN_KEY_COLLECTED",
@@ -200,34 +224,44 @@ bool loadInitialState(const char* filename, int& playerFloor, int& playerRoom, i
 
     while ((status = readLine(file, line, MAX_LINE_LEN)) == 1) {
         trimWhitespace(line);
-        if (!line[0]) continue;
+        if (!line[0]) 
+        continue;
         int colon = symbolIndex(line, textLength(line), ':');
-        if (colon < 0) return false;
+        if (colon < 0) 
+        return false;
         line[colon] = '\0';
         char* value = line + colon + 1;
         trimWhitespace(line);
         trimWhitespace(value);
-        if (!line[0] || !value[0]) return false;
+        if (!line[0] || !value[0]) 
+        return false;
         int field = 0;
         while (field < FieldCount && !stringEquals(line, names[field])) ++field;
-        if (field == FieldCount) continue;
-        if (seen[field]) return false;
+        if (field == FieldCount) 
+        continue;
+        if (seen[field]) 
+        return false;
         seen[field] = true;
 
         if (field <= MaxTime) {
             const char* digit = value;
-            if (!readNumber(digit, limits[field], numbers[field]) || *digit != '\0') return false;
+            if (!readNumber(digit, limits[field], numbers[field]) || *digit != '\0') 
+            return false;
         } else if (field <= AtTrain) {
             bool yes = stringEquals(value, "YES");
-            if (!yes && !stringEquals(value, "NO")) return false;
+            if (!yes && !stringEquals(value, "NO")) 
+            return false;
             if (field == AtTrain) atTrain = yes;
             else flags[goals[field - Passenger]] = yes;
         } else if (field == Status) {
-            if (!stringEquals(value, "NOT_STARTED")) return false;
+            if (!stringEquals(value, "NOT_STARTED")) 
+            return false;
         } else if (field == Room) {
-            if (!stringEquals(value, "PLAYER_SELECTS") && !parseRoom(value, floor, room)) return false;
+            if (!stringEquals(value, "PLAYER_SELECTS") && !parseRoom(value, floor, room)) 
+            return false;
         } else if (!stringEquals(value, "NONE")) {
-            // Only INITIAL_INVENTORY and CLUES_COLLECTED contain lists of symbols.
+        
+
             bool found = false;
             for (int i = 0; value[i]; ++i) {
                 char item = value[i];
@@ -246,7 +280,8 @@ bool loadInitialState(const char* filename, int& playerFloor, int& playerRoom, i
     }
     if (status < 0) return false;
     for (int i = 0; i < FieldCount; ++i) if (!seen[i]) return false;
-    if (numbers[Energy] > numbers[MaxEnergy] || numbers[Time] > numbers[MaxTime]) return false;
+    if (numbers[Energy] > numbers[MaxEnergy] || numbers[Time] > numbers[MaxTime]) 
+    return false;
     if (atTrain) {
         if (floor && (floor != 5 || room != 2)) return false;
         floor = 5;
@@ -258,10 +293,12 @@ bool loadInitialState(const char* filename, int& playerFloor, int& playerRoom, i
     const int owned[] = {OBJ_MASTER_KEY, OBJ_FUSE_COLLECTED, OBJ_LIFT_PASS, OBJ_TRAIN_KEY, OBJ_CAT_CARRIER};
     for (int i = 0; i < 5; ++i) {
         if (hasItem(bag, count, gear[i])) flags[owned[i]] = true;
-        else if (flags[owned[i]] && !addItem(bag, count, gear[i])) return false;
+        else if (flags[owned[i]] && !addItem(bag, count, gear[i]))
+        return false;
     }
     if (flags[OBJ_FUSE_INSTALLED]) {
-        if (hasItem(bag, count, ENT_FUSE)) return false;
+        if (hasItem(bag, count, ENT_FUSE)) 
+        return false;
         flags[OBJ_FUSE_COLLECTED] = true;
         flags[OBJ_LIFT2_ACTIVE] = true;
     }

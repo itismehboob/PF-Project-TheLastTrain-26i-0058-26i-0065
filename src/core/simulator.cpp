@@ -4,11 +4,8 @@
 #include "logger.h"
 #include "viewer_iface.h"
 #include "util.h"
-
-// Modular simulation loop using primitive variables
-
 #include "level.h"
-#include <iostream>  // Standard I/O: cin reads player input. cout and cerr display messages.
+#include <iostream>  
 using namespace std;
 
 bool reject(const char* reason) {
