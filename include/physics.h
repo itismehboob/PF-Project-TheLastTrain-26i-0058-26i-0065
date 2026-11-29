@@ -19,4 +19,11 @@ bool hasItem(const char inventory[MAX_INVENTORY_CAPACITY], int inventoryCount, c
 bool addItem(char inventory[MAX_INVENTORY_CAPACITY], int& inventoryCount, char itemSymbol);
 bool removeItem(char inventory[MAX_INVENTORY_CAPACITY], int& inventoryCount, char itemSymbol);
 
+bool validInventory(const char inventory[], int count);
+int findItemIndex(const char inventory[], int count, char itemSymbol);
+int updatedValue(int current, int change, int limit);
+
+extern const int timeLimit;
+extern const int scoreLimit;
+
 #endif // PHYSICS_H

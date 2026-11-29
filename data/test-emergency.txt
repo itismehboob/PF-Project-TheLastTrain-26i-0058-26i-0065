@@ -1,0 +1,13 @@
+F4-R2
+collect card
+move 4 1
+move 5 1
+move 5 2
+move 5 3
+move 5 4
+move 2 4
+move 4 4
+move 5 4
+move 2 4
+status
+pause

@@ -1,0 +1,24 @@
+load
+move 3 3
+use carrier
+move 3 2
+move 3 1
+move 2 1
+move 1 1
+move 1 2
+move 2 3
+move 2 4
+move 4 4
+move 4 3
+inspect
+move 4 4
+move 5 4
+move 5 3
+move 5 2
+move 5 1
+inspect
+unlock 427
+collect train key
+move 5 2
+prepare
+board

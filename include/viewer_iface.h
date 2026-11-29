@@ -15,4 +15,6 @@ void renderRoomDetails(int floor, int room,
 void renderAsciiBuilding(int playerFloor, int playerRoom);
 void renderObjectivesChecklist(const bool objectives[NUM_OBJECTIVES]);
 
+void drawMap(int playerFloor, int playerRoom, const char edges[][ROOMS_PER_FLOOR - 1]);
+
 #endif // VIEWER_IFACE_H

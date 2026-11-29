@@ -20,4 +20,9 @@ bool validateStartingRoom(int startFloor, int startRoom,
 
 const char* getEntityName(char entitySymbol);
 
+extern const char entitySymbols[];
+
+void copyRooms(const char source[][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM], const int counts[][ROOMS_PER_FLOOR],
+               char target[][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM], int targetCounts[][ROOMS_PER_FLOOR]);
+
 #endif // LEVEL_H
